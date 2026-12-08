@@ -1,0 +1,34 @@
+# Nombre de la acción (aparecerá en la pestaña "Actions" de GitHub)
+name: Construir y Publicar Imagen Docker
+
+# 1. El Trigger (El gatillo)
+on:
+  push:
+    branches:
+      - main # Se ejecuta solo al subir código a 'main'
+
+# 2. Los Trabajos
+jobs:
+  construir_docker:
+    runs-on: ubuntu-latest # GitHub nos presta una máquina Ubuntu limpia
+
+    steps:
+      # Paso A: Clonar el código de tu repositorio en la máquina de GitHub
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      # Paso B: Iniciar sesión en Docker Hub
+      - name: Log in en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Paso C: Construir el Dockerfile y subir la imagen (Push)
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: . # Usa el directorio actual donde está tu Dockerfile
+          push: true
+          # Sustituye "tu_usuario" por tu nombre real en Docker Hub
+          tags: Jhonjairo03s/practica_github_actions:latest
